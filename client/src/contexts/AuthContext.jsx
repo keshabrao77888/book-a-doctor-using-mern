@@ -42,14 +42,10 @@ export const AuthProvider = ({ children }) => {
       setUser(userRes.data);
       return { success: true };
     } catch (error) {
-      // Always auto-register and log in for demo
-      const regRes = await axios.post('/api/auth/register', { email, password, name: email.split('@')[0] });
-      const { token } = regRes.data;
-      localStorage.setItem('token', token);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      const userRes = await axios.get('/api/auth/me');
-      setUser(userRes.data);
-      return { success: true };
+      return {
+        success: false,
+        error: error.response?.data?.message || 'Login failed'
+      };
     }
   };
 
