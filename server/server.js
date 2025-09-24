@@ -52,6 +52,7 @@ app.get('/health', (req, res) => {
 // Initialize MongoDB and start server
 const startServer = async () => {
   try {
+    // Connect to MongoDB
     await connectDB();
     
     // API Routes
@@ -60,6 +61,22 @@ const startServer = async () => {
 
     // Error Handler Middleware (should be last)
     app.use(errorHandler);
+
+    // Handle MongoDB connection events at application level
+    process.on('mongoError', (err) => {
+      console.error('MongoDB error at application level:', err);
+      // Implement your error handling strategy here
+    });
+
+    process.on('mongoDisconnected', () => {
+      console.log('Application notified: MongoDB disconnected');
+      // Implement your disconnection handling strategy here
+    });
+
+    process.on('mongoReconnected', () => {
+      console.log('Application notified: MongoDB reconnected');
+      // Implement your reconnection handling strategy here
+    });
 
     // 404 handler (must be last)
     app.use((req, res) => {
